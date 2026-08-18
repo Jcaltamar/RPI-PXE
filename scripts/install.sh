@@ -2,9 +2,9 @@
 set -eu
 
 REPOSITORY="Jcaltamar/RPI-PXE"
-RPI_PXE_VERSION="${RPI_PXE_VERSION:-v0.1.0-alpha.1}"
+RPI_PXE_VERSION="${RPI_PXE_VERSION:-v0.1.0-alpha.2}"
 INSTALL_DIR="${RPI_PXE_INSTALL_DIR-/usr/local/bin}"
-ASSET="rpi-pxe_linux_arm64"
+ASSET=""
 BINARY_NAME="rpi-pxe"
 TMP_DIR=""
 STAGED_PATH=""
@@ -19,15 +19,15 @@ validate_install_dir() {
     [ -n "$1" ] || fail "RPI_PXE_INSTALL_DIR must be a non-empty absolute POSIX path."
 
     case "$1" in
-        /*) ;;
-        *) fail "RPI_PXE_INSTALL_DIR must be an absolute POSIX path (received: $1)." ;;
+    /*) ;;
+    *) fail "RPI_PXE_INSTALL_DIR must be an absolute POSIX path (received: $1)." ;;
     esac
 
     [ "$1" != "/" ] || fail "RPI_PXE_INSTALL_DIR must not be /."
 
     control_chars=$(printf '\001\002\003\004\005\006\007\010\011\012\013\014\015\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037\177')
     case "$1" in
-        *["$control_chars"]*) fail "RPI_PXE_INSTALL_DIR must not contain newline or control characters." ;;
+    *["$control_chars"]*) fail "RPI_PXE_INSTALL_DIR must not contain newline or control characters." ;;
     esac
 }
 
@@ -49,35 +49,40 @@ cleanup() {
 trap cleanup 0
 trap 'exit 1' HUP INT TERM
 
-[ "$(uname -s)" = "Linux" ] || fail "Linux is required."
-case "$(uname -m)" in
-    aarch64|arm64) ;;
-    *) fail "Linux ARM64 is required (supported architectures: aarch64, arm64)." ;;
+OS=$(uname -s)
+[ "$OS" = "Linux" ] || fail "Linux is required."
+ARCH=$(uname -m)
+case "$ARCH" in
+x86_64 | amd64) ASSET="rpi-pxe_linux_amd64" ;;
+aarch64 | arm64) ASSET="rpi-pxe_linux_arm64" ;;
+*) fail "unsupported Linux architecture: $ARCH (supported architectures: x86_64, amd64, aarch64, arm64)." ;;
 esac
+PLATFORM="$OS/$ARCH"
 
 command -v curl >/dev/null 2>&1 || fail "curl is required."
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is required."
 command -v install >/dev/null 2>&1 || fail "install is required."
 
 case "$RPI_PXE_VERSION" in
-    v[0-9]*) ;;
-    *) fail "RPI_PXE_VERSION must be a release tag beginning with 'v' followed by a number." ;;
+v[0-9]*) ;;
+*) fail "RPI_PXE_VERSION must be a release tag beginning with 'v' followed by a number." ;;
 esac
 case "$RPI_PXE_VERSION" in
-    *[!0-9A-Za-z._-]*) fail "RPI_PXE_VERSION may contain only letters, numbers, dots, underscores, or hyphens." ;;
+*[!0-9A-Za-z._-]*) fail "RPI_PXE_VERSION may contain only letters, numbers, dots, underscores, or hyphens." ;;
 esac
 
 TMP_DIR=$(mktemp -d -- "${TMPDIR:-/tmp}/rpi-pxe-install.XXXXXX") || fail "could not create a temporary directory."
 BASE_URL="https://github.com/${REPOSITORY}/releases/download/${RPI_PXE_VERSION}"
 
-printf 'Downloading rpi-pxe %s for Linux ARM64...\n' "$RPI_PXE_VERSION"
+printf 'Detected platform %s; selected release asset %s.\n' "$PLATFORM" "$ASSET"
+printf 'Downloading rpi-pxe %s...\n' "$RPI_PXE_VERSION"
 curl -fsSL "$BASE_URL/$ASSET" -o "$TMP_DIR/$ASSET" || fail "could not download $ASSET for $RPI_PXE_VERSION."
 curl -fsSL "$BASE_URL/SHA256SUMS" -o "$TMP_DIR/SHA256SUMS" || fail "could not download SHA256SUMS for $RPI_PXE_VERSION."
 
 EXPECTED_SUM=$(awk -v asset="$ASSET" '$2 == asset || $2 == "*" asset { print $1; found = 1; exit } END { if (!found) exit 1 }' "$TMP_DIR/SHA256SUMS") || fail "SHA256SUMS does not contain an entry for $ASSET."
 [ "${#EXPECTED_SUM}" -eq 64 ] || fail "the checksum for $ASSET is malformed."
 case "$EXPECTED_SUM" in
-    *[!0-9A-Fa-f]*) fail "the checksum for $ASSET is malformed." ;;
+*[!0-9A-Fa-f]*) fail "the checksum for $ASSET is malformed." ;;
 esac
 
 (

@@ -1,27 +1,28 @@
 # RPI-PXE
 
 > [!WARNING]
-> **v0.1.0-alpha.1 is an experimental, non-operational prerelease.** The current Go + Bubble Tea application provides only a non-mutating safety foundation with `inventory` and `dry-run` workflows. It does **not** install or configure PXE infrastructure, deploy Raspberry Pis, or validate Pi 4, Pi 5, or GPIO operation.
+> **v0.1.0-alpha.2 is an experimental, non-operational prerelease.** The current Go + Bubble Tea application provides only a non-mutating safety foundation with `inventory` and `dry-run` workflows. It does **not** install or configure PXE infrastructure, deploy Raspberry Pis, or validate Pi 4, Pi 5, or GPIO operation.
 
 ## Quick install
 
-On a Linux ARM64 system running a current 64-bit Raspberry Pi OS:
+On a Linux amd64/x86_64 or arm64/aarch64 PXE server:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Jcaltamar/RPI-PXE/main/scripts/install.sh | bash
 ```
 
-The installer downloads the `v0.1.0-alpha.1` release binary, verifies it against the release's `SHA256SUMS`, and installs it as `/usr/local/bin/rpi-pxe`. It uses `sudo` only when the destination is not writable. To select another release or destination:
+The controller runs on the PXE server, so the installer selects a binary for the server's architecture: `rpi-pxe_linux_amd64` on amd64/x86_64 or `rpi-pxe_linux_arm64` on arm64/aarch64. Raspberry Pi clients remain arm64 targets; their architecture does not determine which controller binary is installed. This prerelease does not yet provide operational PXE provisioning.
+
+The installer downloads the `v0.1.0-alpha.2` release binary, verifies the selected asset against the release's `SHA256SUMS`, and installs it as `/usr/local/bin/rpi-pxe`. It uses `sudo` only when the destination is not writable. To select another release or destination:
 
 ```sh
-RPI_PXE_VERSION=v0.1.0-alpha.1 RPI_PXE_INSTALL_DIR="$HOME/.local/bin" \
+RPI_PXE_VERSION=v0.1.0-alpha.2 RPI_PXE_INSTALL_DIR="$HOME/.local/bin" \
   sh scripts/install.sh
 ```
 
 ### Requirements
 
-- Linux on ARM64 (`aarch64` or `arm64`)
-- A current 64-bit Raspberry Pi OS installation
+- A Linux PXE server on amd64 (`x86_64` or `amd64`) or arm64 (`aarch64` or `arm64`)
 - `curl` and `sha256sum`
 - Permission to write to `/usr/local/bin`, or `sudo` access when needed
 
@@ -91,7 +92,7 @@ The planned product is broader than this prerelease. Its scope and safety gates 
 - [Safety foundation specification](openspec/changes/modernize-rpi-pxe-go-tui/specs/safety-foundation/spec.md)
 - [Phase-one operations specification](openspec/changes/modernize-rpi-pxe-go-tui/specs/phase-one-operations/spec.md)
 
-These documents describe planned capabilities; they do not make those capabilities available in `v0.1.0-alpha.1`.
+These documents describe planned capabilities; they do not make those capabilities available in `v0.1.0-alpha.2`.
 
 ## License status
 
