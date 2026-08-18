@@ -1,0 +1,7 @@
+[
+  {"profile":"valid-fixture","status":"experimental","physical_evidence":"absent"},
+  {"profile":"incomplete-fixture","status":"experimental","physical_evidence":"absent"},
+  {"profile":"contradictory-fixture","status":"unsupported","physical_evidence":"absent"},
+  {"profile":"pi4-fixture","status":"experimental","physical_evidence":"absent"},
+  {"profile":"pi5-fixture","status":"experimental","physical_evidence":"absent"}
+]

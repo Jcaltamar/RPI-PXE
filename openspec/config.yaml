@@ -1,0 +1,80 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: Legacy Bash (RPi-PXE.sh, 1,615 lines); target Go + Bubble Tea.
+  Architecture: Not yet established; migration planning must define cmd/ and internal/ boundaries.
+  Project state: Standalone directory without Git, go.mod, Go packages, or existing tests.
+  Conventions: Existing behavior is encoded in the legacy Bash script; no project test/lint configuration exists.
+  Tooling: Go 1.26.0 is installed; Bubble Tea dependencies are not yet declared.
+
+strict_tdd: true
+
+rules:
+  proposal:
+    - Define migration scope, rollback strategy, compatibility expectations, and non-goals.
+    - Identify affected legacy behaviors and risks before proposing implementation.
+  specs:
+    - Use Given/When/Then scenarios.
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY).
+  design:
+    - Document architecture decisions and rationale.
+    - Include sequence diagrams for complex Bubble Tea flows.
+  tasks:
+    - Group tasks by infrastructure, implementation, and testing.
+    - Use hierarchical numbering and keep tasks small enough for one session.
+  apply:
+    - Follow strict TDD: RED, GREEN, TRIANGULATE, REFACTOR.
+    - Load go-testing for Go and Bubble Tea test work.
+    - Run gofmt on changed Go files.
+  verify:
+    - Run go test ./... and go vet ./... once a Go module exists.
+    - Compare implementation against every specification scenario.
+  archive:
+    - Warn before merging destructive deltas or removing legacy behavior.
+
+testing:
+  strict_tdd: true
+  detected: "2026-08-18"
+
+  runner:
+    command: "go test ./..."
+    framework: "Go standard testing"
+    status: "configured but currently unavailable: no go.mod or Go packages exist"
+
+  layers:
+    unit:
+      available: false
+      tool: "go test"
+      note: "Runner is installed, but the project has no Go module or *_test.go files yet."
+    integration:
+      available: false
+      tool: "Go standard testing; package-specific integration tools TBD"
+      note: "No Go packages, integration fixtures, or test dependencies exist yet."
+    e2e:
+      available: false
+      tool: "—"
+      note: "No E2E harness or executable Go application exists yet."
+    tui:
+      available: false
+      tool: "Bubble Tea Model.Update tests"
+      note: "Bubble Tea is a target dependency, not yet declared or implemented."
+
+  coverage:
+    available: false
+    command: "go test -cover ./..."
+    note: "Cannot run until a Go module and packages exist."
+
+  quality:
+    linter:
+      available: false
+      command: "—"
+      note: "No linter or configuration detected."
+    type_checker:
+      available: true
+      command: "go vet ./..."
+      note: "Go toolchain is installed; execution is currently blocked by the missing module."
+    formatter:
+      available: true
+      command: "gofmt"
+      note: "Provided by the installed Go toolchain."

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "pi5-current-arm64",
+  "model": "Raspberry Pi 5 (exact board revision captured by lab evidence)",
+  "os": "Raspberry Pi OS (64-bit), Debian Trixie",
+  "architecture": "arm64",
+  "status": "experimental",
+  "firmware": "EEPROM/firmware version unresolved; exact value required before support",
+  "boot_layout": "boot partition, kernel/initramfs/cmdline/mount behavior unresolved",
+  "nfs": "protocol/version and root mount behavior unresolved",
+  "configuration": {
+    "dnsmasq": "port=0\ndhcp-range=::,proxy\nenable-tftp\ntftp-root=/srv/rpi-pxe/tftp",
+    "exports": "/srv/rpi-pxe/nfs *(ro,fsid=0,no_subtree_check)",
+    "boot": "root=/dev/nfs",
+    "gpio": "gpio=unverified"
+  }
+}
